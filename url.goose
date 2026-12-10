@@ -68,6 +68,8 @@ fn url_settings(url: const u8[:]) -> Config, const u8[:] {
         let close = find(hostport, "]");
         guard close > 0 else { return cfg, not_url; }
         host = hostport[1..close];
+        // goose-http takes a host of unix:PATH for a Unix socket.
+        guard !starts_with(host, "unix:") else { return cfg, not_url; }
         let after = hostport[close + 1..];
         if after.len > 0 {
             guard after[0] == ':' else { return cfg, not_url; }

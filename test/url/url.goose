@@ -27,6 +27,7 @@ fn main() {
     show("postgres://u%4@h/db");
     show("postgres://u%zz@h/db");
     show("postgres://u@[::1/db");
+    show("postgres://u@[unix:.s.PGSQL.5432]/db");
     show("mysql://u@h/db");
     show("postgres://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@h/db");
 

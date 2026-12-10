@@ -10,6 +10,7 @@ postgres://u@h:x/db -> not a URL
 postgres://u%4@h/db -> not a URL
 postgres://u%zz@h/db -> not a URL
 postgres://u@[::1/db -> not a URL
+postgres://u@[unix:.s.PGSQL.5432]/db -> not a URL
 mysql://u@h/db -> not a URL
 postgres://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@h/db -> not a URL
 -- a NUL byte, which would end a name in the startup message
