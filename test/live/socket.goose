@@ -8,7 +8,7 @@
 // that directory instead of TCP; its output is the same.
 import std;
 import hash from "github.com/kaitk/goose-hash@v0.0.5";
-import http from "github.com/kaitk/goose-http@v0.5.16";
+import http from "github.com/kaitk/goose-http@v0.6.0";
 import pg from "../../";
 import pg.socket;
 import wire from "../lib/wire/";
