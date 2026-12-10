@@ -7,13 +7,15 @@ import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import check from "../lib/check/";
 
-fn started(c: pg::Conn&, cleartext: bool = true, max_message: i64 = pg::DEFAULT_MAX_MESSAGE) {
+fn started(c: pg::Conn&, cleartext: bool = true, max_message: i64 = pg::DEFAULT_MAX_MESSAGE,
+           require_auth: bool = false) {
     var out: u8[>..] = [];
     let parsed, ok = pg::parse_url("postgres://u:pw@localhost/db");
     assert(ok);
     var cfg = parsed;
     cfg.allow_cleartext = cleartext;
     cfg.max_message = max_message;
+    cfg.require_auth = require_auth;
     pg::start(c, out, cfg, "0123456789abcdefgh");
 }
 
@@ -125,6 +127,12 @@ fn main() {
     step("an ErrorResponse at startup", c,
          check::message_of('E', "SFATAL\0VFATAL\0C28P01\0Mpassword authentication failed\0\0"));
     step("and after it", c, check::message_of('R', check::auth(0, "")));
+
+    print("-- AuthenticationOk without a password asked for");
+    started(c);
+    step("by default", c, check::message_of('R', check::auth(0, "")));
+    started(c, true, pg::DEFAULT_MAX_MESSAGE, true);
+    step("with require_auth", c, check::message_of('R', check::auth(0, "")));
 
     print("-- a connection that's open");
     opened(c);

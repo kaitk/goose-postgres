@@ -88,10 +88,12 @@ struct Conn {
     secret: u32 = 0,
     reason: u8[..120],
     // Authentication: the password until it's used, whether the server may
-    // ask for it in cleartext, whether SCRAM began, after which it may not,
+    // ask for it in cleartext, whether it must still ask for it before
+    // AuthenticationOk, whether SCRAM began, after which it may not,
     // SCRAM's client nonce, and the server signature it expects.
     password: u8[..256],
     cleartext: bool = false,
+    require_auth: bool = false,
     sasl: bool = false,
     nonce: u8[..64],
     server_signature: u8[32],
@@ -124,6 +126,7 @@ fn start(c: Conn&, out: u8[>..]&, cfg: Config, nonce: const u8[:]) {
     c = Conn { .. };
     c.state = STARTING;
     c.cleartext = cfg.allow_cleartext;
+    c.require_auth = cfg.require_auth;
     c.max_message = min(cfg.max_message, MAX_MESSAGE);
     c.password.append(cfg.password);
     var n: u8[>..] = [];
@@ -401,6 +404,9 @@ fn authenticate(c: Conn&, code: i64, data: const u8[:], out: u8[>..]&) -> i64 {
         // A server that asked for SCRAM must prove it knows the password
         // before the client accepts it.
         guard c.state == STARTING else { return broken(c, "the server skipped SCRAM's last message"); }
+        guard !c.require_auth else {
+            return broken(c, "the server accepts the connection without a password, which Config.require_auth doesn't allow");
+        }
         c.state = AUTHED;
         forget_password(c);
         return WANT_INPUT;
@@ -418,6 +424,7 @@ fn authenticate(c: Conn&, code: i64, data: const u8[:], out: u8[>..]&) -> i64 {
             return broken(c, "the password holds a NUL byte");
         }
         end(out, at);
+        c.require_auth = false;
         return WANT_INPUT;
     }
     if code == 10 && c.state == STARTING && !c.sasl {
@@ -436,6 +443,7 @@ fn authenticate(c: Conn&, code: i64, data: const u8[:], out: u8[>..]&) -> i64 {
     if code == 12 && c.state == SASL_FINAL {
         guard scram_verify(c, data) else { return broken(c, "the server's SCRAM signature is wrong"); }
         c.state = STARTING;
+        c.require_auth = false;
         return WANT_INPUT;
     }
     if code == 5 { return broken(c, "MD5 password authentication isn't supported"); }

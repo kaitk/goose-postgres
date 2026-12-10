@@ -1,5 +1,6 @@
 // A user whose pg_hba.conf line is `password`: the server asks for the
-// password in cleartext, which the settings allow.
+// password in cleartext, which the settings allow, and which satisfies
+// require_auth.
 import std;
 import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
@@ -11,6 +12,7 @@ fn main() {
     assert(ok);
     var cfg = parsed;
     cfg.allow_cleartext = true;
+    cfg.require_auth = true;
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
     var out: u8[>..] = [];

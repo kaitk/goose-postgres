@@ -37,7 +37,8 @@ are the only parts that need goose-http.
 
 - `pg::Config`: `host`, `port` (5432), `user`, `password`, and `database`, each a
   fixed-size field, `allow_cleartext` (`false`), whether the server may ask for
-  the password in cleartext ([Authentication](#authentication)), and `max_message`
+  the password in cleartext, `require_auth` (`false`), whether the server must ask
+  for the password ([Authentication](#authentication)), and `max_message`
   (`DEFAULT_MAX_MESSAGE`, 64 MB), the longest message the connection accepts
   ([Limits](#limits)). The host and port are for the caller's socket. The connection zeroes its own copy of the password
   once used; the `Config` still holds it, and clearing that is the caller's.
@@ -561,6 +562,9 @@ The server chooses, and `step` answers:
   `Config.allow_cleartext` is set. Without TLS it crosses the network as it is, so
   by default the client refuses the request and fails the connection, as libpq's
   `require_auth` can. A request after SCRAM began is refused whatever the setting.
+- **None**, for a `trust` line: AuthenticationOk with no request before it. The
+  client accepts it, as libpq does by default, unless `Config.require_auth` is set,
+  which fails the connection, as libpq's `require_auth=!none` does.
 
 MD5, Kerberos, GSSAPI, and SSPI fail the connection with a message saying so. The
 password's bytes in `c` are zeroed once the server accepts it, or when the connection

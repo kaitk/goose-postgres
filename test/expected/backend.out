@@ -26,6 +26,9 @@ SASLContinue: WANT_INPUT, used 56, need 5, sent 88 bytes
 a wrong server signature: FAILED, used 55: the server's SCRAM signature is wrong
 an ErrorResponse at startup: FAILED, used 59: the server refused the connection [28P01]
 and after it: FAILED, used 0: the server refused the connection
+-- AuthenticationOk without a password asked for
+by default: WANT_INPUT, used 9, need 5
+with require_auth: FAILED, used 9: the server accepts the connection without a password, which Config.require_auth doesn't allow
 -- a connection that's open
 the password, sent in cleartext: p\00\00\00\07pw\00
 six messages in one read, then READY: ok

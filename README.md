@@ -142,7 +142,9 @@ contract and the events' table.
 - `pg::Config`: those fields, and `allow_cleartext`, `false` by default: whether the
   server may ask for the password in cleartext, which it can read on the way. Set it
   for a `password` line in `pg_hba.conf`. A request for it after SCRAM began is
-  refused either way. The `Config` keeps the password for as long as the program
+  refused either way. `require_auth`, `false` by default as in libpq: whether to
+  refuse a server that accepts the connection without asking for the password, as
+  a `trust` line does, or anyone posing as the server can. The `Config` keeps the password for as long as the program
   keeps it; the connection zeroes its own copy once used. `max_message`, 64 MB by
   default, is the longest message the connection accepts: a longer one breaks it
   before any buffer grows for it. Raise it for larger rows.

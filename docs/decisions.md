@@ -155,6 +155,15 @@ users, is [architecture](architecture.md).
   for it again: `Conn` records that SCRAM began. The cost: a `password` line in
   `pg_hba.conf` needs the program to set the field, and a URL can't set it. This
   amends the decision above, which answered every cleartext request (2026-10-19).
+- **A login with no password accepted unless `Config.require_auth` refuses it.** A
+  server, or anyone posing as one, can send AuthenticationOk without asking for the
+  password, as a `trust` line in `pg_hba.conf` does. The client accepts that by
+  default, as libpq does, so a `trust` setup keeps working; `require_auth`, a bool,
+  fails the connection unless SCRAM completed or the password went in cleartext
+  first, which is libpq's `require_auth=!none`. A bool rather than libpq's list of
+  methods, since `allow_cleartext` already chooses between the two methods the
+  package has. The cost: a URL can't set it, as it can't set `allow_cleartext`
+  (2026-12-10).
 - **A URL's `sslmode` is read, and TLS modes are refused.** `parse_url` accepts
   `sslmode` `disable`, `allow`, and `prefer`, and none, all of which connect without
   TLS, and fails on `require`, `verify-ca`, and `verify-full`, and on other values;

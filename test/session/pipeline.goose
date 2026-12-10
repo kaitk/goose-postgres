@@ -21,7 +21,10 @@ fn main() {
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
     var out: u8[>..] = [];
-    pg::start(c, out, wire::config(), wire::NONCE);
+    // SCRAM satisfies require_auth.
+    var cfg = wire::config();
+    cfg.require_auth = true;
+    pg::start(c, out, cfg, wire::NONCE);
     wire::until_ready(io, c, input, out);
     guard pg::ready(c);
 
