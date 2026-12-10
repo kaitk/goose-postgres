@@ -11,6 +11,7 @@ a salt that isn't base64: the server's SCRAM salt isn't base64
 no salt: the server's SCRAM salt isn't base64
 no iteration count: the server's SCRAM iteration count is invalid
 an iteration count of 0: the server's SCRAM iteration count is invalid
+a mandatory extension: the server's SCRAM message has a mandatory extension
 SCRAM-SHA-256 offered: ok
 only the PLUS variant offered: ok
 nothing offered: ok

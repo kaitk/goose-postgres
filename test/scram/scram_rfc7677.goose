@@ -40,6 +40,7 @@ fn main() {
     refused("no salt", "r=rOprNGfwEbeRWgbNEkqO%hvY,i=4096");
     refused("no iteration count", "r=rOprNGfwEbeRWgbNEkqO%hvY,s=W22ZaJ0SNY7soEsUEjb6gQ==");
     refused("an iteration count of 0", "r=rOprNGfwEbeRWgbNEkqO%hvY,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=0");
+    refused("a mandatory extension", "m=ext,r=rOprNGfwEbeRWgbNEkqO%hvY,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096");
 
     check::that("SCRAM-SHA-256 offered", pg::offers_scram("SCRAM-SHA-256-PLUS\0SCRAM-SHA-256\0\0"));
     check::that("only the PLUS variant offered", !pg::offers_scram("SCRAM-SHA-256-PLUS\0\0"));

@@ -552,8 +552,8 @@ The server chooses, and `step` answers:
   PBKDF2 and HMAC-SHA-256 from the server's salt and iteration count, sends its proof,
   and checks the server's signature with a constant-time compare before it accepts
   AuthenticationOk. A server that skips that step, offers only
-  `SCRAM-SHA-256-PLUS`, or sends a nonce that doesn't extend the client's fails the
-  connection, as does an iteration count above `MAX_ITERATIONS` (1,000,000; Postgres's
+  `SCRAM-SHA-256-PLUS`, sends a nonce that doesn't extend the client's, or marks an
+  extension mandatory (`m=`) fails the connection, as does an iteration count above `MAX_ITERATIONS` (1,000,000; Postgres's
   default is 4096), which would let a hostile server stall the client in PBKDF2. The
   password is used as given, without SASLprep, which changes nothing for printable
   ASCII.

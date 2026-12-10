@@ -72,6 +72,8 @@ fn client_first_bare(out: u8[>..]&, user: const u8[:], nonce: const u8[:]) {
 fn scram_final(out: u8[>..]&, password: const u8[:], bare: const u8[:], nonce: const u8[:],
                server_first: const u8[:]) -> u8[32], const u8[:] {
     var none: u8[32] = [0; 32];
+    // RFC 5802: a client that doesn't support a mandatory extension fails.
+    guard !starts_with(server_first, "m=") else { return none, "the server's SCRAM message has a mandatory extension"; }
     var r = server_first[..0];
     var s = server_first[..0];
     var i = server_first[..0];
