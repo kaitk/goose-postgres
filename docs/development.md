@@ -5,7 +5,7 @@ a small C shim that `goose build` compiles, and goose-http, which only the modul
 `pg.socket` and `pg.pool` import, has its socket calls in C. The replayed tests have
 run on macOS on arm64, and the live tests there against Postgres 18.0 in Docker
 (2026-10-19; the pool's on 2026-10-23). Both have run on Linux on x86-64 (Ubuntu
-under WSL 2), the live tests against Postgres 18.4 in Docker (2026-11-12). They
+under WSL 2), the live tests against Postgres 18.4 in Docker (2026-12-08). They
 haven't run on Windows yet.
 
 ## Toolchain
@@ -23,11 +23,11 @@ Use the Goose pin in [README.md](../README.md#pins). The scripts also need:
 
 ## Set up the Goose compiler
 
-The scripts use the Goose release pinned in `scripts/goose.sh` (`v2026.4`, 2026-11-12)
+The scripts use the Goose release pinned in `scripts/goose.sh` (`v2026.6`, 2026-12-08)
 unless told otherwise. The first script that needs the compiler downloads the release's
 archive for the platform from
 [the releases page](https://github.com/aardappel/goose/releases), checks its SHA-256,
-and unpacks it into `build/goose-v2026.4-<platform>/`; later runs reuse it. Run
+and unpacks it into `build/goose-v2026.6-<platform>/`; later runs reuse it. Run
 `scripts/goose.sh` to fetch it and print the compiler's path. Linux on arm64 has no
 release archive, so there the script builds the release's tag from source, as
 `GOOSE_COMMIT` does below.
