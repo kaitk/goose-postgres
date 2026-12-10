@@ -185,6 +185,25 @@ on `serve`'s loop, which gets rows on io_uring and the empty answer with
 `wait_socket`'s reason elsewhere, such as macOS. It must print
 `test/expected/pool.out`, which `--record` rewrites.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on GitHub Actions. On a push to `main`, nightly, and by
+manual dispatch (`gh workflow run CI`), it runs `scripts/test.sh` on Ubuntu 26.04, with
+`liburing-dev` for goose-http, on macOS 26 (arm64), and on Windows Server 2025 in Git
+Bash, and `scripts/live.sh` on Ubuntu 26.04. The live job runs the script as it is,
+with the runner's own Docker: it starts its Postgres with HttpArena's seed and
+`scripts/live-init.sh` mounted and waits on it with `docker exec`, which a `services:`
+container, started before the checkout, can't take. A pull request gets only
+`test/run_tests.py` on Linux. The runners fetch Goose through `scripts/goose.sh`, and
+cache it under a key made from that script's hash, so moving the pin needs no change to
+the workflow. The Windows runner checks out with `core.autocrlf` off, so the files are
+as committed (2026-12-10).
+
+Every push to `main` gets a complete run of its own: only a pull request's runs share a
+concurrency group, where a newer push cancels the older run. One group for `main`
+would leave a single run pending behind the running one and cancel it when the next
+push came, so quick pushes would leave commits with no result (2026-12-10).
+
 ## Traps
 
 - A fixed-size value passed to an untyped parameter is copied: `decode_into(cfg.user,
