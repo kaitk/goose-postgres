@@ -4,7 +4,7 @@
 // each time. A connection made again prepares its statements again, and so
 // does one whose server dropped them, after the call that finds out.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import check from "../lib/check/";
 import fake from "../lib/fake/";

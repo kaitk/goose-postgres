@@ -3,7 +3,7 @@
 // request in place of AuthenticationOk. The client refuses it even with
 // cleartext allowed, and sends nothing more.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import check from "../lib/check/";
 import wire from "../lib/wire/";

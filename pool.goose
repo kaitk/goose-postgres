@@ -24,7 +24,7 @@
 namespace pg;
 
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import http from "github.com/kaitk/goose-http@v0.5.16";
 import .socket;
 

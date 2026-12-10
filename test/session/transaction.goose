@@ -5,7 +5,7 @@
 // undoing only its own work; a block that ends the whole transaction, or
 // breaks the connection, stops the outer block too.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import wire from "../lib/wire/";
 

@@ -2,7 +2,7 @@
 // TLS, then with the wrong password: each error through pg::run, and no call
 // works after.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import wire from "../lib/wire/";
 

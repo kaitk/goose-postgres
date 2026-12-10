@@ -1,7 +1,7 @@
 // A user whose pg_hba.conf line is `password`: the server asks for the
 // password in cleartext, which the settings allow.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import wire from "../lib/wire/";
 

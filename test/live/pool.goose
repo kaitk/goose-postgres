@@ -11,7 +11,7 @@
 //   pool postgres://bench:bench@127.0.0.1:55432/benchmark
 import std;
 import os;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import http from "github.com/kaitk/goose-http@v0.5.16";
 import pg from "../../";
 import pg.socket;

@@ -2,7 +2,7 @@
 // 32767, which Bind's 16-bit field holds unsigned, up to Postgres's 65535,
 // and past it, which execute refuses.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.4";
+import hash from "github.com/kaitk/goose-hash@v0.0.5";
 import pg from "../../";
 import check from "../lib/check/";
 
