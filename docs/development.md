@@ -5,8 +5,9 @@ a small C shim that `goose build` compiles, and goose-http, which only the modul
 `pg.socket` and `pg.pool` import, has its socket calls in C. The replayed tests have
 run on macOS on arm64, and the live tests there against Postgres 18.0 in Docker
 (2026-10-19; the pool's on 2026-10-23). Both have run on Linux on x86-64 (Ubuntu
-under WSL 2), the live tests against Postgres 18.4 in Docker (2026-12-08). They
-haven't run on Windows yet.
+under WSL 2), the live tests against Postgres 18.4 in Docker (2026-12-08). The
+replayed tests have run on Windows Server 2025 in CI
+([below](#continuous-integration), 2026-12-10); the live tests haven't run on Windows.
 
 ## Toolchain
 
