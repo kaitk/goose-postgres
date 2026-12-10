@@ -55,3 +55,9 @@ at startup: FAILED, used 31: the server's client_encoding isn't UTF8, which the 
 row of 5: field 2 12, field 4 14 text "14" bytes 2 bool false null false, field -1 null true
 row of 3: field 2 2, field 4 0 text "" bytes 0 bool false null true, field -1 null true
 field 200's type and format: ok
+-- a command tag's count
+SELECT 5: 5
+INSERT 0 5: 5
+BEGIN: 0
+SELECT -1: 0
+SELECT -2: 0

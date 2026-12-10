@@ -95,13 +95,14 @@ fn field(body: const u8[:], code: u8) -> const u8[:] {
 }
 
 // The rows a command's tag counts, DONE's body: "SELECT 5" or "INSERT 0 5"
-// give 5. 0 for a tag without a count.
+// give 5. 0 for a tag without a count, or with a negative one, which the
+// pool would take for WAITS or FAILS.
 fn rows(tag: const u8[:]) -> i64 {
     let t = tag[..cstr_end(tag, 0)];
     let space = rfind(t, " ");
     guard space >= 0 else { return 0; }
     let n, ok = parse_int(t[space + 1..]);
-    return if ok { n } else { 0 };
+    return if ok && n >= 0 { n } else { 0 };
 }
 
 // RowDescription: the columns' types and formats into c.

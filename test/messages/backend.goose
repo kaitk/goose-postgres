@@ -214,4 +214,9 @@ fn main() {
               pg::is_null(c, 4), ", field -1 null ", pg::is_null(c, -1));
     }
     check::that("field 200's type and format", pg::column_type(c, 200) == 0 && pg::column_format(c, 200) == pg::TEXT);
+
+    print("-- a command tag's count");
+    for tag in ["SELECT 5\0", "INSERT 0 5\0", "BEGIN\0", "SELECT -1\0", "SELECT -2\0"] {
+        print(tag[..tag.len - 1], ": ", pg::rows(tag));
+    }
 }
