@@ -44,7 +44,7 @@ the connection's state:
 ```goose
 import std;
 import hash from "github.com/kaitk/goose-hash@v0.0.6";
-import pg from "github.com/kaitk/goose-postgres@v0.0.13";
+import pg from "github.com/kaitk/goose-postgres@v0.0.14";
 
 fn main() {
     let cfg, ok = pg::parse_url("postgres://bench:bench@localhost:5432/benchmark");
@@ -97,7 +97,7 @@ tag `socket.goose` names
 import std;
 import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import http from "github.com/kaitk/goose-http@v0.6.1";
-import pg from "github.com/kaitk/goose-postgres@v0.0.13";
+import pg from "github.com/kaitk/goose-postgres@v0.0.14";
 import pg.socket;
 ```
 
