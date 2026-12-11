@@ -488,19 +488,27 @@ fn answer<R>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, open: bool) -> i64
     var failed = false;
     var code: u8[..5] = [];
     var message: u8[>..] = [];
+    // Whether the input holds the ReadyForQuery that ends the answer being
+    // read. It stays there until step reads it, so one scan per answer does:
+    // a scan per row would make the answer's cost quadratic in its rows.
+    var whole = false;
     loop {
         guard s.c.count > 0 else { return down(p, t, CONNECTION_FAILURE, "the connection lost track of the query"); }
-        if s.c.next - s.c.count >= t.first && !whole_answer(s) {
-            guard s.at > 0 || s.len < POOL_INPUT else {
-                return down(p, t, CONNECTION_FAILURE, "the answer is longer than POOL_INPUT");
+        if !whole && s.c.next - s.c.count >= t.first {
+            guard whole_answer(s) else {
+                guard s.at > 0 || s.len < POOL_INPUT else {
+                    return down(p, t, CONNECTION_FAILURE, "the answer is longer than POOL_INPUT");
+                }
+                return more(p, t, out, ms, open);
             }
-            return more(p, t, out, ms, open);
+            whole = true;
         }
         var o: u8[>..] = [];
         let e, body = step(s.c, s.input[s.at..s.len], o);
         s.at += s.c.used;
         if e == WANT_INPUT { return more(p, t, out, ms, open); }
         if e == FAILED { return lost_slot(p, t, body); }
+        if e == READY { whole = false; }
         if e == ERROR && field(body, 'C') == INVALID_SQL_STATEMENT_NAME { s.prepared = 0; }
         guard s.c.seq >= t.first else { continue; }
         if e == ROW {
