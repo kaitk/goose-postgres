@@ -106,7 +106,12 @@ was checked only for its `ENOSYS` answer: macOS has no io_uring.
    Plod change below for `TIMEOUT`, or accepts a 504 when Postgres stops answering.
 3. Measure (step 5), with the method recorded. Candidates to look at then: `pull`
    calls `recv` until `EAGAIN`, one empty call per wake; the statement lookup compares
-   the SQL text on each query; `whole_answer` walks the message heads once per wake.
+   the SQL text on each query. `whole_answer` walked the rows left before each row,
+   quadratic in the answer's rows; it now runs once per answer. On HttpArena's
+   fortunes (201 rows; Plod's entry, AMD Ryzen 7 PRO 6850U under WSL 2, server on 4
+   CPUs, 3 runs each, alternated) that took the rate from 10.9-13.0 K to 16.0-16.6 K,
+   and the cycles per request from 945 K to 702 K, `pg_drive` from 27% to 2% of them
+   (2026-12-11).
 4. A test without a server, for CI: the pool against a backend thread in the program
    that answers from a capture, as `test/lib/fake/fake.goose` does for the facade.
 
