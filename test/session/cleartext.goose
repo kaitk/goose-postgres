@@ -2,7 +2,7 @@
 // password in cleartext, which the settings allow, and which satisfies
 // require_auth.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import pg from "../../";
 import wire from "../lib/wire/";
 

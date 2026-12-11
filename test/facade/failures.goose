@@ -3,7 +3,7 @@
 // longer than Config.max_message, and calls after each, which fail without
 // touching the transport until it connects again.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import pg from "../../";
 import check from "../lib/check/";
 import fake from "../lib/fake/";

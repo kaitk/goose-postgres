@@ -1,7 +1,7 @@
 // cleartext's user, with settings that don't allow a cleartext password: the
 // client refuses the server's request, and sends no password.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import pg from "../../";
 import wire from "../lib/wire/";
 

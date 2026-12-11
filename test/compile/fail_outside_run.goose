@@ -1,6 +1,6 @@
 // pg::fail outside pg::run, or a transaction, doesn't compile.
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import pg from "../../";
 
 fn main() {

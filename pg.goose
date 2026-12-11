@@ -16,7 +16,7 @@ namespace pg;
 
 import std;
 import base64;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import .scram;
 import .decode;
 import .url;

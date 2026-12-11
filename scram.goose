@@ -5,7 +5,7 @@ namespace pg;
 
 import std;
 import base64;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 
 // The most PBKDF2 iterations a server may ask for: the client's time grows
 // with the count, so a hostile server could stall it. Postgres's default is

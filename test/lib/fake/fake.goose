@@ -7,7 +7,7 @@
 namespace fake;
 
 import std;
-import hash from "github.com/kaitk/goose-hash@v0.0.5";
+import hash from "github.com/kaitk/goose-hash@v0.0.6";
 import pg from "../../../";
 import check from "../check/";
 
