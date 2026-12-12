@@ -410,6 +410,14 @@ users, is [architecture](architecture.md).
   request to take it connects again. Before it sends, a request reads what an idle
   connection holds, so one the server ended while it was idle, as after a restart,
   is opened again for that request rather than failing it (2026-10-23, task 005).
+  That read stays, though under load it finds nothing every time: skipping it on a
+  connection used moments ago would fail a query on a connection the server closed
+  meanwhile, at its answer, rather than open it again first (2026-12-12).
+  Reading an answer stops at a recv whose bytes end with a ReadyForQuery, where
+  Postgres flushes, rather than at the recv that finds nothing more: what comes
+  later stays in the socket, and `wait_socket`'s level-triggered wait wakes for it.
+  Row bytes that only look like a ReadyForQuery cost one wait more, since the
+  answer is still checked whole (2026-12-12).
 - **Statements are kept per pool and prepared per connection.** The pool keeps
   each SQL text once, as the facade does, up to `STATEMENTS` (64) and
   `STATEMENT_TEXT`; a connection marks which it has prepared in a 64-bit mask, and

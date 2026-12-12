@@ -104,9 +104,19 @@ was checked only for its `ENOSYS` answer: macOS has no io_uring.
 2. The Plod program (step 3), from [plod-route.md](plod-route.md), on Plod's
    `httparena` branch, then HttpArena's `validate.sh` for the profile. It needs the
    Plod change below for `TIMEOUT`, or accepts a 504 when Postgres stops answering.
-3. Measure (step 5), with the method recorded. Candidates to look at then: `pull`
-   calls `recv` until `EAGAIN`, one empty call per wake; the statement lookup compares
-   the SQL text on each query. `whole_answer` walked the rows left before each row,
+3. Measure (step 5), with the method recorded. Candidate to look at then: the
+   statement lookup compares the SQL text on each query. `pull` called `recv` until
+   `EAGAIN`, one empty call per answer; it now stops at a ReadyForQuery. With it,
+   a DataRow tested first in `message`, `get32` with one range check, and a text
+   integer of up to 18 digits read without `parse_int`'s check per digit, HttpArena's
+   fortunes went from 468 K to 444 K user instructions a request, 3 to 2 `recvfrom`,
+   and 41.2-42.8 K to 43.7-43.9 K requests a second (one run of five at 37.0 K, its
+   kernel cycles up as much as its user ones), and async-db from 96-101 K to 87-90 K
+   instructions at the same rate, 60.5-65.2 K against 63.2-65.2 K (Plod's entry at
+   `ccbf4b5d`, goose-template v0.0.1; AMD Ryzen 7 5800X3D under WSL 2, server on
+   CPUs 0-3, Postgres 4-11, load 12-15; 5 runs each, alternated; `perf stat` on the
+   server's CPUs, 3 s a run; 2026-12-12). The pre-send read stays
+   ([decision](../../docs/decisions.md), 2026-12-12). `whole_answer` walked the rows left before each row,
    quadratic in the answer's rows; it now runs once per answer. On HttpArena's
    fortunes (201 rows; Plod's entry, AMD Ryzen 7 PRO 6850U under WSL 2, server on 4
    CPUs, 3 runs each, alternated) that took the rate from 10.9-13.0 K to 16.0-16.6 K,
