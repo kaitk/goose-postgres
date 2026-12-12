@@ -47,8 +47,11 @@ fn is_null(c: const Conn&, i: i64) -> bool { i < 0 || i >= c.fields || c.len[i] 
 
 // Field i of row, the last ROW's body, as the server sent it; empty for NULL.
 fn bytes(c: const Conn&, row: const u8[:], i: i64) -> const u8[:] {
-    guard !is_null(c, i) else { return row[..0]; }
-    return row[c.at[i]..c.at[i] + c.len[i]];
+    guard i >= 0 && i < c.fields else { return row[..0]; }
+    let len = c.len[i];
+    guard len >= 0 else { return row[..0]; }
+    let at = c.at[i] as i64;
+    return row[at..at + len];
 }
 
 // Field i as an integer: an int2, int4, or int8 column, in either format. 0
@@ -60,6 +63,24 @@ fn int(c: const Conn&, row: const u8[:], i: i64) -> i64 {
         if v.len == 4 { return get32(v, 0); }
         if v.len == 8 { return (get32(v, 0) << 32) | (get32(v, 4) & 0xffffffff); }
         return 0;
+    }
+    return decimal(v);
+}
+
+// Text as a decimal integer, as parse_int reads it, 0 when it isn't one. Up to
+// 18 digits can't overflow, so they skip parse_int's check per digit.
+fn decimal(v: const u8[:]) -> i64 {
+    let neg = v.len > 0 && v[0] == '-';
+    let from = if v.len > 0 && (neg || v[0] == '+') { 1 } else { 0 };
+    if v.len > from && v.len - from <= 18 {
+        var n = 0;
+        for k in from..v.len {
+            // Unsigned: a byte below '0' wraps above 9.
+            let d = v[k] - '0';
+            if d > 9 { return 0; }
+            n = n * 10 + d;
+        }
+        return if neg { -n } else { n };
     }
     let n, ok = parse_int(v);
     return if ok { n } else { 0 };

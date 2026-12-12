@@ -327,6 +327,12 @@ fn step(c: Conn&, input: const u8[:], out: u8[>..]&) -> i64, const u8[:] {
 
 // One message: an event, or WANT_INPUT for one that needs none.
 fn message(c: Conn&, kind: u8, body: const u8[:], out: u8[>..]&) -> i64 {
+    // A DataRow first, the most frequent by far, on the same conditions as
+    // below; one that doesn't meet them goes the long way to its error.
+    if kind == 'D' && c.state == OPEN && c.count > 0 && front(c) == QUERY {
+        c.seq = c.next - c.count;
+        return row(c, body);
+    }
     if kind == 'N' {
         if c.count > 0 { c.seq = c.next - c.count; }
         return NOTICE;
@@ -501,7 +507,8 @@ fn queue(c: Conn&, kind: i64) -> i64 {
     return c.next - 1;
 }
 
-fn front(c: const Conn&) -> u8 { c.kinds[c.head % QUEUE] }
+// pop keeps head below QUEUE.
+fn front(c: const Conn&) -> u8 { c.kinds[c.head] }
 
 fn pop(c: Conn&) {
     c.seq = c.next - c.count;
@@ -582,5 +589,7 @@ fn patch32(out: u8[>..]&, at: i64, v: i64) {
 fn get16(b: const u8[:], at: i64) -> i64 { ((b[at] as u16) << 8 | b[at + 1]) as! i16 }
 
 fn get32(b: const u8[:], at: i64) -> i64 {
-    ((b[at] as u32) << 24 | (b[at + 1] as u32) << 16 | (b[at + 2] as u32) << 8 | b[at + 3]) as! i32
+    // One range check for the four bytes, rather than one for each.
+    let w = b[at..at + 4];
+    ((w[0] as u32) << 24 | (w[1] as u32) << 16 | (w[2] as u32) << 8 | w[3]) as! i32
 }

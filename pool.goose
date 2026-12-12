@@ -492,6 +492,8 @@ fn answer<R>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, open: bool) -> i64
     // read. It stays there until step reads it, so one scan per answer does:
     // a scan per row would make the answer's cost quadratic in its rows.
     var whole = false;
+    // An open connection's messages ask for no reply.
+    var o: u8[>..] = [];
     loop {
         guard s.c.count > 0 else { return down(p, t, CONNECTION_FAILURE, "the connection lost track of the query"); }
         if !whole && s.c.next - s.c.count >= t.first {
@@ -503,7 +505,6 @@ fn answer<R>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, open: bool) -> i64
             }
             whole = true;
         }
-        var o: u8[>..] = [];
         let e, body = step(s.c, s.input[s.at..s.len], o);
         s.at += s.c.used;
         if e == WANT_INPUT { return more(p, t, out, ms, open); }
@@ -580,8 +581,9 @@ fn whole_answer(s: const Slot&) -> bool {
     return false;
 }
 
-// Reads what the socket holds into s's input, while there is room: false
-// once the server has closed it, or it failed.
+// Reads what the socket holds into s's input, while there is room, and
+// until what arrived ends with a ReadyForQuery: false once the server has
+// closed it, or it failed.
 fn pull(s: Slot&) -> bool {
     loop {
         if s.len == POOL_INPUT {
@@ -592,7 +594,20 @@ fn pull(s: Slot&) -> bool {
         if n == -http::EAGAIN { return true; }
         guard n > 0 else { return false; }
         s.len += n;
+        // Postgres flushes an answer at its ReadyForQuery, so stopping there
+        // saves a recv that would find nothing. What arrives later stays in
+        // the socket, and wait_socket's wait is level-triggered, so it wakes
+        // the next wait. A row's bytes that only look like a ReadyForQuery
+        // cost one wait more: answer's whole_answer finds no end yet.
+        if ends_ready(s) { return true; }
     }
+}
+
+// Whether s's input ends with what looks like a ReadyForQuery.
+fn ends_ready(s: const Slot&) -> bool {
+    guard s.len - s.at >= 6 else { return false; }
+    let z = s.len - 6;
+    return s.input[z] == 'Z' && get32(s.input, z + 1) == 5;
 }
 
 // Moves what step hasn't read to the front of s's input.
