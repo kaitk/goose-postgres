@@ -138,6 +138,11 @@ image authenticates TCP connections with SCRAM-SHA-256. `scripts/live-init.sh` a
 user `plain` with a `password` line in `pg_hba.conf`, for the cleartext test. The
 container's data is on a tmpfs, and the script removes the container when it ends.
 
+On Windows with Docker Desktop, Hyper-V can reserve a range that holds 55432, and the
+container then fails to start with "ports are not available"
+(`netsh interface ipv4 show excludedportrange protocol=tcp` lists the ranges; on
+2026-12-12 one machine had 55398-55497). Pick a port outside them with `PG_PORT`.
+
 Goose has no sockets outside goose-http, so `scripts/relay.py` connects each program to
 the server: it starts the program with `--live`, sends what the program writes as
 `>hex` lines, answers each `<` line with the server's next bytes in hex, and passes the
