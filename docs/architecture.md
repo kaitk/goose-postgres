@@ -504,7 +504,9 @@ thread_fn worker(cfg: http::Config, db_cfg: pg::Config, per_worker: i64) {
 ```
 
 - `pg::pool(cfg, size) -> Pool`: `size` connections, at least one, none open yet.
-  Keep it last in the worker's state: its connections end it.
+  Each connection's slot and its 64 KiB input are taken when a request first needs
+  one, so a worker that never queries holds none. Keep it last in the worker's state:
+  its connections end it.
 - `pg::Ticket { .. }`: a request's place with the pool, in the request's state, which
   goose-http starts afresh for each request. `t.code` holds a failure's SQLSTATE.
 - `pg::query(pool, t, out, kind, data, ms, sql, p1, ..., p8) { r => ... } -> i64`:

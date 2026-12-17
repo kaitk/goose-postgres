@@ -368,7 +368,15 @@ users, is [architecture](architecture.md).
   server and nothing waits for 256 logins at startup. The cost is goose-http's
   (2026-10-19): an idle connection on one worker can't serve another's request, and
   SCRAM's PBKDF2, 4096 iterations at Postgres's default, runs on the worker's
-  thread once per connection (2026-10-23, task 005).
+  thread once per connection (2026-10-23, task 005). A connection's slot, with its
+  64 KiB input, is added the first time a request finds none idle or free, not when
+  the pool is built: built up front, each slot and the copies Goose makes while
+  building it touched four 64 KiB data-stack regions in every worker, also in a
+  program that never queries. HttpArena's entry at 64 workers (Tiamat, WSL2 kernel
+  6.18, 6 runs each) fell from 73 to 57 MiB idle, from 187 to 177 MiB at its
+  static-h2 peak, and from 287 to 269 MiB at its async peak with 32,000 connections,
+  at the same rate. The cost is a slot added on the request path, once per slot
+  (2026-12-17).
 - **A request with no idle connection waits in a queue, and isn't pipelined onto a
   busy one.** The pool keeps a ring of the waiting exchanges' mail addresses
   (`POOL_WAITERS`, 1,024, per worker); a request that ends hands its connection to

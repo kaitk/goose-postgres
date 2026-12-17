@@ -106,6 +106,9 @@ struct Pool {
     waiters: http::MailAddress[POOL_WAITERS],
     // Why the last query that failed did.
     reason: u8[..120],
+    // The most slots; each is added when a request first finds none free,
+    // so a worker that never queries holds none of their input buffers.
+    size: i64 = 1,
     slots: Slot[>..],
 }
 
@@ -115,9 +118,8 @@ struct Pool {
 // with / is the directory of the server's Unix socket, as for pg::open; a
 // host name fails: goose-http's loop doesn't resolve names.
 fn pool(cfg: Config, size: i64) -> Pool {
-    var p = Pool { cfg: cfg, .. };
+    var p = Pool { cfg: cfg, size: max(size, 1), .. };
     p.cfg.max_message = min(cfg.max_message, POOL_INPUT - 1);
-    for i in max(size, 1) { p.slots.push(Slot { c: Conn { .. }, .. }); }
     return p;
 }
 
@@ -292,6 +294,10 @@ fn acquire(p: Pool&, t: Ticket&, out: http::Reply, ms: i64) -> i64 {
             } else if abandoned < 0 && !http::mail_live(s.owner) {
                 abandoned = k;
             }
+        }
+        if idle < 0 && unowned < 0 && p.slots.len < p.size {
+            p.slots.push(Slot { c: Conn { .. }, .. });
+            unowned = p.slots.len - 1;
         }
         if idle < 0 && unowned < 0 && abandoned >= 0 && p.waiting > 0 {
             // Leaves it with a waiter, or with no owner if none still waits.
