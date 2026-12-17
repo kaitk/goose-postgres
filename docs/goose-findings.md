@@ -48,3 +48,53 @@ non-fixed ones built in the caller's destination.
 
 Workaround: `pg::transaction` returns only the errors, and its block writes what it
 reads into the caller's variables, as goose-sqlite's does (task 004, 2026-11-12).
+
+### A large fixed value pushed onto an array is built through copies, each on a stack of its own
+
+Found on `052dc6f` (`v2026.6`). Status: open; not reported
+
+`a.push(S { .. })` with a fixed struct over 4 KiB builds the struct's default array in
+a temporary on one data stack, the struct in a second, copies it to a third, and then
+copies that into the array's own stack. Every stack keeps its pages once its top drops,
+so a 64 KiB struct leaves four 64 KiB regions touched, 272 kB of RSS where 68 would do,
+plus each region's page tables (8 KiB each at the default reservation). A pool of one
+slot of `input: u8[65536]` built in each of 64 workers cost Plod's HttpArena entry
+16 MiB, whether or not it ever queried (Tiamat, WSL2 kernel 6.18, 2026-12-17).
+
+    import std;
+    import os;
+
+    // A field of /proc/self/status, in kB.
+    fn status_kb(field: const u8[:]) -> i64 {
+        var text: u8[>..] = [];
+        guard read_file("/proc/self/status", text) else { return -1; }
+        var at = find(text, field);
+        var n: i64 = 0;
+        for c in text[at + field.len..] {
+            if c >= '0' && c <= '9' { n = n * 10 + (c - '0'); }
+            else if n > 0 { break; }
+        }
+        return n;
+    }
+
+    struct Inner { a: i64 = 0 }
+    struct Slot { n: i64 = 0, c: Inner, input: u8[65536] }
+    struct Pool { size: i64 = 0, slots: Slot[>..] }
+
+    fn pool(size: i64) -> Pool {
+        var p = Pool { size: size, .. };
+        for i in size { p.slots.push(Slot { c: Inner { .. }, .. }); }
+        return p;
+    }
+
+    fn main() {
+        let before = status_kb("VmRSS:");
+        var p = pool(1);
+        print("one 64 KiB slot: VmRSS ", status_kb("VmRSS:") - before, " kB more, ", p.slots.len, " slot");
+    }
+
+Built with `goose build --cc gcc`, it prints 272 kB. Expected: the struct built in the
+array's new element, which touches only its 68 kB.
+
+Workaround: `pg::pool` adds a slot when a request first needs one, so only a worker
+that queries pays for it ([decision](decisions.md#settled), 2026-12-17).
