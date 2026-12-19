@@ -20,6 +20,9 @@ step() {
     echo "== $*"
 }
 
+step "goose format --check"
+"$goose" format --check "$root"
+
 for f in "$root"/pg.goose "$root"/socket.goose "$root"/test/lib/*/*.goose "$root"/test/live/*.goose; do
     step "check ${f#"$root"/}"
     "$goose" check "$f"

@@ -56,6 +56,9 @@ released, is the full 40-hex hash, since git can't fetch an abbreviated one.
 
 ## Test
 
+`scripts/test.sh` first runs `goose format --check`, which lists the files not in the
+standard layout; `goose format .` rewrites them.
+
 `scripts/test.sh` runs every test that needs no server, and stops at the first step
 that fails:
 
