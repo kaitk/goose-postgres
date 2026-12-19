@@ -20,11 +20,11 @@ import pg from "../../../";
 let DIGITS = "0123456789abcdef";
 
 struct Io {
-    live: bool,
+    live:    bool,
     capture: const u8[:],
-    pos: i64 = 0,
+    pos:     i64 = 0,
     // In replay, what's left of the 'S' record being handed over.
-    left: i64 = 0,
+    left:  i64 = 0,
     split: i64 = 0,
 }
 
@@ -278,7 +278,7 @@ let ARENA_SQL = "SELECT id, name, category, price, quantity, active, tags, ratin
 fn arena(io: Io&) {
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
-    var out: u8[>..] = [];
+    var out:   u8[>..] = [];
     pg::start(c, out, config(), NONCE);
     until_ready(io, c, input, out);
     guard pg::ready(c);

@@ -6,16 +6,16 @@ namespace pg;
 import std;
 
 // Type OIDs the decoders read, from Postgres's pg_type.
-let OID_BOOL: u32 = 16;
-let OID_NAME: u32 = 19;
-let OID_INT8: u32 = 20;
-let OID_INT2: u32 = 21;
-let OID_INT4: u32 = 23;
-let OID_TEXT: u32 = 25;
-let OID_JSON: u32 = 114;
-let OID_BPCHAR: u32 = 1042;
+let OID_BOOL:    u32 = 16;
+let OID_NAME:    u32 = 19;
+let OID_INT8:    u32 = 20;
+let OID_INT2:    u32 = 21;
+let OID_INT4:    u32 = 23;
+let OID_TEXT:    u32 = 25;
+let OID_JSON:    u32 = 114;
+let OID_BPCHAR:  u32 = 1042;
 let OID_VARCHAR: u32 = 1043;
-let OID_JSONB: u32 = 3802;
+let OID_JSONB:   u32 = 3802;
 
 // The last RowDescription's column count, and column i's type and format: 0
 // and TEXT for a column it doesn't have.

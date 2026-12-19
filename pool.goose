@@ -46,24 +46,24 @@ let FAILS = -2;   // no answer: Ticket.code and Pool.reason say why
 let TOO_MANY_CONNECTIONS = "53300";
 
 // A connection's phases.
-let SLOT_CLOSED: u8 = 0;
+let SLOT_CLOSED:     u8 = 0;
 let SLOT_CONNECTING: u8 = 1;   // connect_start's connect going on
-let SLOT_STARTING: u8 = 2;     // the startup message sent; authenticating
-let SLOT_OPEN: u8 = 3;
+let SLOT_STARTING:   u8 = 2;   // the startup message sent; authenticating
+let SLOT_OPEN:       u8 = 3;
 
 // A request's place with the pool, in the request's state.
-let TICKET_NEW: u8 = 0;
+let TICKET_NEW:    u8 = 0;
 let TICKET_QUEUED: u8 = 1;     // waits for a connection to be handed over
-let TICKET_HAVE: u8 = 2;       // owns connection `conn`
-let TICKET_DONE: u8 = 3;
+let TICKET_HAVE:   u8 = 2;     // owns connection `conn`
+let TICKET_DONE:   u8 = 3;
 
 struct Ticket {
-    state: u8 = TICKET_NEW,
-    conn: i64 = -1,
+    state: u8  = TICKET_NEW,
+    conn:  i64 = -1,
     // The first entry of the request's query once sent, and its Parse's
     // entry and statement when it sent one; -1 for none.
-    first: i64 = -1,
-    parse: i64 = -1,
+    first:     i64 = -1,
+    parse:     i64 = -1,
     statement: i64 = -1,
     // The exchange's address, which owns the connection or waits in the queue.
     addr: http::MailAddress = http::MailAddress { .. },
@@ -78,15 +78,15 @@ struct Ticket {
 // program didn't pass on, is adopted by the next request that finds none
 // idle, which reads and drops the answers to queries it didn't send.
 struct Slot {
-    s: http::Socket = http::Socket { .. },
-    phase: u8 = SLOT_CLOSED,
+    s:     http::Socket      = http::Socket { .. },
+    phase: u8                = SLOT_CLOSED,
     owner: http::MailAddress = http::MailAddress { .. },
     // Bit k: the pool's statement k is prepared on this connection.
     prepared: u64 = 0,
     // input[at..len] holds what has arrived and step hasn't read.
-    at: i64 = 0,
-    len: i64 = 0,
-    c: Conn,
+    at:    i64 = 0,
+    len:   i64 = 0,
+    c:     Conn,
     input: u8[POOL_INPUT],
 }
 
@@ -98,17 +98,17 @@ struct Pool {
     cfg: Config,
     // Statement k is named "gp<k>"; its SQL is sql[ends[k - 1]..ends[k]].
     statements: i64 = 0,
-    ends: i32[STATEMENTS],
-    sql: u8[..STATEMENT_TEXT],
+    ends:       i32[STATEMENTS],
+    sql:        u8[..STATEMENT_TEXT],
     // A ring of the addresses of the requests waiting, from waiters[head].
-    head: i64 = 0,
+    head:    i64 = 0,
     waiting: i64 = 0,
     waiters: http::MailAddress[POOL_WAITERS],
     // Why the last query that failed did.
     reason: u8[..120],
     // The most slots; each is added when a request first finds none free,
     // so a worker that never queries holds none of their input buffers.
-    size: i64 = 1,
+    size:  i64 = 1,
     slots: Slot[>..],
 }
 
@@ -440,7 +440,7 @@ fn drive<R, W>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, sql: const u8[:]
 // sends it, and waits for the answer.
 fn send_query<W>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, sql: const u8[:]) -> i64 {
     let s .= p.slots[t.conn];
-    var o: u8[>..] = [];
+    var o:    u8[>..]  = [];
     var name: u8[..24] = [];
     let k = pool_statement(p, sql);
     if k >= 0 { format(name, "gp", k); }
@@ -492,7 +492,7 @@ fn answer<R>(p: Pool&, t: Ticket&, out: http::Reply, ms: i64, open: bool) -> i64
     let s .= p.slots[t.conn];
     var count = 0;
     var failed = false;
-    var code: u8[..5] = [];
+    var code:    u8[..5] = [];
     var message: u8[>..] = [];
     // Whether the input holds the ReadyForQuery that ends the answer being
     // read. It stays there until step reads it, so one scan per answer does:

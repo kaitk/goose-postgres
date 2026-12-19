@@ -20,22 +20,22 @@ import pg.pool;
 let ARENA_SQL = "SELECT id, name, category, price, quantity, active, tags, rating_score, rating_count FROM items WHERE price BETWEEN $1 AND $2 LIMIT $3";
 let EMPTY = "{\"items\":[],\"count\":0}";
 
-let ARENA: u8 = 0;
+let ARENA:   u8 = 0;
 let REFUSED: u8 = 1;
-let PID: u8 = 2;
-let SLOW: u8 = 3;
-let SLEEP: u8 = 4;
+let PID:     u8 = 2;
+let SLOW:    u8 = 3;
+let SLEEP:   u8 = 4;
 let UNHEARD: u8 = 5;
-let BIG: u8 = 6;
-let GONE: u8 = 7;
-let MANY: u8 = 8;
+let BIG:     u8 = 6;
+let GONE:    u8 = 7;
+let MANY:    u8 = 8;
 
 struct St {
-    t: pg::Ticket = pg::Ticket { .. },
-    route: u8 = ARENA,
-    lo: i64 = 10,
-    hi: i64 = 50,
-    limit: i64 = 50,
+    t:     pg::Ticket = pg::Ticket { .. },
+    route: u8         = ARENA,
+    lo:    i64        = 10,
+    hi:    i64        = 50,
+    limit: i64        = 50,
 }
 
 // A query's integer, or its default.
@@ -199,7 +199,7 @@ thread_fn ring_worker(cfg: http::Config, dbcfg: pg::Config) {
 // A Unix socket's address in TMPDIR, or in the working directory without it.
 fn unix_address(name: const u8[:]) -> u8[>..] {
     var dir: u8[>..] = [];
-    var a: u8[>..] = [];
+    var a:   u8[>..] = [];
     if env("TMPDIR", dir) && dir.len > 0 { format(a, "unix:", dir, "/", name); }
     else { format(a, "unix:", name); }
     return a;
@@ -220,7 +220,7 @@ fn get(address: const u8[:], path: const u8[:]) -> i64, u8[>..], u8[>..] {
     var req: u8[>..] = [];
     format(req, "GET ", path, " HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n");
     assert(http::send_all(s, req, 5000).code == 0);
-    var got: u8[>..] = [];
+    var got: u8[>..]   = [];
     var buf: u8[16384] = [0; 16384];
     loop {
         let n = http::recv(s, buf, 10000);

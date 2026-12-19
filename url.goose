@@ -13,14 +13,14 @@ import std;
 // message the client accepts, by the length the message gives; a longer one
 // breaks the connection before any buffer grows for it.
 struct Config {
-    host: u8[..255],
-    port: i64 = 5432,
-    user: u8[..63],
-    password: u8[..255],
-    database: u8[..63],
+    host:            u8[..255],
+    port:            i64 = 5432,
+    user:            u8[..63],
+    password:        u8[..255],
+    database:        u8[..63],
     allow_cleartext: bool = false,
-    require_auth: bool = false,
-    max_message: i64 = DEFAULT_MAX_MESSAGE,
+    require_auth:    bool = false,
+    max_message:     i64  = DEFAULT_MAX_MESSAGE,
 }
 
 // The settings in a URL of the form

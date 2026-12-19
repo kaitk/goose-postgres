@@ -16,24 +16,24 @@ let ROWS = 0;    // sends `rows` rows of one int4 column, n from 1
 let CUT = 1;     // sends one row, then closes the connection
 let FATAL = 2;   // ends the connection with a FATAL error
 let LONG = 3;    // sends one row whose length field is `length`: the whole
-                 // row up to 60,000 bytes, only its head above
+// row up to 60,000 bytes, only its head above
 
 struct Server {
-    mode: i64 = ROWS,
-    rows: i64 = 0,
+    mode:   i64 = ROWS,
+    rows:   i64 = 0,
     length: i64 = 0,
     // Whether the next send fails.
     fail_send: bool = false,
-    closed: bool = false,
-    started: bool = false,
+    closed:    bool = false,
+    started:   bool = false,
     // Whether the server has dropped its prepared statements, as DISCARD ALL
     // does, so the next Bind of a named one fails, and whether it skips
     // messages up to a Sync after an error.
     discarded: bool = false,
-    skipping: bool = false,
+    skipping:  bool = false,
     // The Parse messages seen, and the name of the last one.
-    parses: i64 = 0,
-    name: u8[..16],
+    parses:  i64 = 0,
+    name:    u8[..16],
     pending: u8[..65536],
 }
 

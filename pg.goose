@@ -37,7 +37,7 @@ let PARSED = 7;      // ParseComplete
 let SUSPENDED = 8;   // PortalSuspended: Execute's row limit reached
 let NOTICE = 9;      // NoticeResponse: the body holds its fields
 let FAILED = 10;     // the connection can't go on: c.reason says why, and a
-                     // server's error is in the body
+// server's error is in the body
 
 // Result formats, one for all of a query's columns.
 let TEXT = 0;
@@ -84,33 +84,33 @@ struct Conn {
     // 'E' in a failed one.
     status: u8 = 0,
     // BackendKeyData, for a cancel request.
-    pid: i32 = 0,
+    pid:    i32 = 0,
     secret: u32 = 0,
     reason: u8[..120],
     // Authentication: the password until it's used, whether the server may
     // ask for it in cleartext, whether it must still ask for it before
     // AuthenticationOk, whether SCRAM began, after which it may not,
     // SCRAM's client nonce, and the server signature it expects.
-    password: u8[..256],
-    cleartext: bool = false,
-    require_auth: bool = false,
-    sasl: bool = false,
-    nonce: u8[..64],
+    password:         u8[..256],
+    cleartext:        bool = false,
+    require_auth:     bool = false,
+    sasl:             bool = false,
+    nonce:            u8[..64],
     server_signature: u8[32],
     // The queue: kinds[head], and the count after it, wait for answers; the
     // next entry queued gets number next.
     kinds: u8[QUEUE],
-    head: i64 = 0,
+    head:  i64 = 0,
     count: i64 = 0,
-    next: i64 = 0,
+    next:  i64 = 0,
     // The last RowDescription's columns: type and format.
     columns: i64 = 0,
-    oid: u32[MAX_COLUMNS],
-    format: u8[MAX_COLUMNS],
+    oid:     u32[MAX_COLUMNS],
+    format:  u8[MAX_COLUMNS],
     // The last DataRow's fields: offset and length in its body, -1 for NULL.
     fields: i64 = 0,
-    at: i32[MAX_COLUMNS],
-    len: i32[MAX_COLUMNS],
+    at:     i32[MAX_COLUMNS],
+    len:    i32[MAX_COLUMNS],
 }
 
 // A Bind message being written: where its length and its parameter count

@@ -20,7 +20,7 @@ fn main() {
     var io = wire::io(embed_file("../data/pipeline.cap"));
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
-    var out: u8[>..] = [];
+    var out:   u8[>..] = [];
     // SCRAM satisfies require_auth.
     var cfg = wire::config();
     cfg.require_auth = true;

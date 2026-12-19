@@ -34,7 +34,7 @@ fn main() {
     cfg.allow_cleartext = true;
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
-    var out: u8[>..] = [];
+    var out:   u8[>..] = [];
     pg::start(c, out, cfg, wire::NONCE);
     wire::until_ready(io, c, input, out);
     print("ready: ", pg::ready(c), ", sent all the client's records: ", wire::finished(io));

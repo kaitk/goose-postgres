@@ -11,7 +11,7 @@ fn main() {
     assert(ok);
     var c = pg::Conn { .. };
     var input: u8[>..] = [];
-    var out: u8[>..] = [];
+    var out:   u8[>..] = [];
     pg::start(c, out, cfg, wire::NONCE);
     wire::until_ready(io, c, input, out);
     print("ready: ", pg::ready(c), ", password kept: ", c.password.len > 0);

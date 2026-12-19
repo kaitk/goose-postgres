@@ -43,15 +43,15 @@ struct Error { code: u8[..5], message: u8[] }
 // Codes" in its documentation). Each is the condition's name there.
 let RAISE_EXCEPTION = "P0001";            // fail(message): the program's own
 let CONNECTION_FAILURE = "08006";         // the transport failed, or the
-                                          // connection broke
+// connection broke
 let CONNECTION_DOES_NOT_EXIST = "08003";  // a call on a connection that isn't
-                                          // connected, or broke earlier
+// connected, or broke earlier
 let SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION = "08001";   // settings that can't
-                                                             // be used, or a socket
-                                                             // that can't connect
+// be used, or a socket
+// that can't connect
 let CHARACTER_NOT_IN_REPERTOIRE = "22021";   // SQL with a NUL byte
 let INVALID_SQL_STATEMENT_NAME = "26000";    // a prepared statement the
-                                             // server no longer has
+// server no longer has
 let UNIQUE_VIOLATION = "23505";
 let FOREIGN_KEY_VIOLATION = "23503";
 let NOT_NULL_VIOLATION = "23502";
@@ -59,9 +59,9 @@ let CHECK_VIOLATION = "23514";
 let SERIALIZATION_FAILURE = "40001";
 let DEADLOCK_DETECTED = "40P01";
 let IN_FAILED_SQL_TRANSACTION = "25P02";     // also a transaction whose block
-                                             // caught an error that failed it
+// caught an error that failed it
 let TRANSACTION_RESOLUTION_UNKNOWN = "08007";   // the connection broke while
-                                                // COMMIT waited for its answer
+// COMMIT waited for its answer
 
 // The most statements a connection prepares by name, and the bytes of SQL
 // they hold together. Past either, a query parses as the unnamed statement
@@ -80,9 +80,9 @@ struct Db<T> {
     at: i64 = 0,
     // Statement k is named "gp<k>"; its SQL is sql[ends[k - 1]..ends[k]].
     statements: i64 = 0,
-    ends: i32[STATEMENTS],
-    sql: u8[..STATEMENT_TEXT],
-    input: u8[>..],
+    ends:       i32[STATEMENTS],
+    sql:        u8[..STATEMENT_TEXT],
+    input:      u8[>..],
 }
 
 // A row, as a query's block gets it: its fields, by the types of its columns.
@@ -501,7 +501,7 @@ fn finish<F, T>(db: Db<T>&, out: u8[>..]&, b: Bind) -> i64 {
     transmit(db, out);
     var count = 0;
     var failed = false;
-    var code: u8[..5] = [];
+    var code:    u8[..5] = [];
     var message: u8[>..] = [];
     loop {
         let e, body = next(db);
