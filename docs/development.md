@@ -59,6 +59,9 @@ released, is the full 40-hex hash, since git can't fetch an abbreviated one.
 `scripts/test.sh` first runs `goose format --check`, which lists the files not in the
 standard layout; `goose format .` rewrites them.
 
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` makes local `git blame` skip the
+formatting commit; GitHub reads the file by itself.
+
 `scripts/test.sh` runs every test that needs no server, and stops at the first step
 that fails:
 
